@@ -26,3 +26,211 @@ html:not(.site-ready) .deck:empty{display:none}
 html:not(.site-ready) .partner-info{opacity:1;transform:none}
 html:not(.site-ready) .menu-toggle{display:none}
 @media(max-width:780px){html:not(.site-ready) .nav{height:auto;flex-wrap:wrap;padding:12px 0}html:not(.site-ready) .navlinks{display:flex;position:static;flex-direction:row;flex-wrap:wrap;padding:0;background:none;border:0;gap:8px}html:not(.site-ready) .navlinks a{padding:4px}}
+
+/* FRAMEWORK COLLECTIVE — cinematic motion revision
+   This is a complete replacement stylesheet. No HTML, asset or content changes.
+   Ease curves favor an unhurried settle, consistent transform interpolation,
+   and independent reveal/hover transforms. */
+@media (prefers-reduced-motion: no-preference) {
+  :root {
+    --ease: cubic-bezier(.22,.72,.20,1);
+    --motion-glide: cubic-bezier(.22,.64,.25,1);
+    --motion-fade: cubic-bezier(.32,.36,.22,1);
+    --motion-settle: cubic-bezier(.28,.72,.28,1);
+  }
+
+  /* Soft, continuous section and text entrances. */
+  @keyframes fc-rise {
+    0%   { opacity: 0; transform: translate3d(0,15px,0); }
+    100% { opacity: 1; transform: translate3d(0,0,0); }
+  }
+  @keyframes fc-art-in {
+    0%   { opacity: 0; transform: translate3d(0,12px,0) scale(.982); }
+    100% { opacity: 1; transform: translate3d(0,0,0) scale(1); }
+  }
+  .hero-copy > * { animation: fc-rise 1.12s var(--motion-glide) both; }
+  .hero-copy h1 { animation-delay: .09s; }
+  .hero-copy p { animation-delay: .28s; }
+  .hero-actions { animation-delay: .4s; }
+  .hero-copy h1:has(> span) { animation: none; }
+  .hero-copy h1 > span {
+    display: inline-block;
+    animation: fc-rise 1.05s var(--motion-glide) both;
+  }
+  .hero-copy h1 > span:nth-of-type(1) { animation-delay: .10s; }
+  .hero-copy h1 > span:nth-of-type(2) { animation-delay: .19s; }
+  .hero-copy h1 > span:nth-of-type(3) { animation-delay: .28s; }
+  .hero-art { animation: fc-art-in 1.30s .15s var(--motion-glide) both; }
+  .page-heading .eyebrow { animation: fc-rise .85s var(--motion-glide) both; }
+  .page-heading h1 { animation: fc-rise 1.05s .06s var(--motion-glide) both; }
+  .page-heading p { animation: fc-rise 1.08s .16s var(--motion-glide) both; }
+
+  /* Use independent translate for scroll entry; hover never resets the reveal. */
+  .motion-ready .reveal {
+    translate: 0 0;
+    transition:
+      opacity .92s var(--motion-fade) var(--delay,0ms),
+      translate 1.02s var(--motion-glide) var(--delay,0ms),
+      transform .60s var(--motion-settle),
+      border-color .45s ease,
+      box-shadow .60s ease;
+  }
+  .motion-ready .reveal:not(.visible) {
+    opacity: 0;
+    transform: none;
+    translate: 0 17px;
+  }
+
+  /* Clean dissolve rather than spatial jumps between pages. */
+  @keyframes fc-page-out { from { opacity: 1; } to { opacity: 0; } }
+  @keyframes fc-page-in { from { opacity: 0; } to { opacity: 1; } }
+  ::view-transition-old(root) { animation: fc-page-out .40s var(--motion-fade) both; }
+  ::view-transition-new(root) { animation: fc-page-in .62s var(--motion-fade) both; }
+
+  /* Refined cursor tilt; retain a consistent rotation sequence at rest/hover. */
+  .hero-art img {
+    transform: perspective(1250px) rotateY(var(--tilt-y,-3deg))
+      rotateX(var(--tilt-x,0deg)) rotateZ(-.35deg) scale(1);
+    transition: transform .85s var(--motion-glide);
+    will-change: transform;
+  }
+  .hero-art:hover img {
+    transform: perspective(1250px) rotateY(var(--tilt-y,0deg))
+      rotateX(var(--tilt-x,0deg)) rotateZ(-.35deg) scale(1.015);
+    transition-duration: .62s;
+  }
+  /* No heavyweight animated filters; only the illumination itself moves. */
+  .hero-art:before { animation-duration: 13s; animation-timing-function: ease-in-out; }
+
+  /* Stable gradient paint (cursor movement no longer re-paints whole panels). */
+  .portfolio-panel { background: linear-gradient(145deg,#1b2b3e,#111a28); }
+  .info-card { background: linear-gradient(155deg,#1c2a3c,#121c29); }
+  .info-card:before { transition: opacity .65s var(--motion-fade); }
+  .info-card:hover, .talent-card:hover { transform: translate3d(0,-5px,0); }
+  .news-card:hover { transform: translate3d(0,-3px,0); }
+  .talent-card img { transition: transform .85s var(--motion-glide); }
+  .talent-card:hover img { transform: scale(1.025); }
+
+  /* All cards use identical transform functions at both ends of the fan. */
+  .deck-card {
+    transition:
+      transform .95s var(--motion-glide),
+      border-color .45s ease,
+      box-shadow .75s var(--motion-fade),
+      filter .6s var(--motion-fade);
+    backface-visibility: hidden;
+    transform-origin: 50% 55%;
+  }
+  .bot-deck .deck-card {
+    transform: translate3d(-50%,-50%,0) translate3d(var(--idle-x),0,0)
+      rotate(var(--idle-r)) scale(var(--idle-scale));
+  }
+  .bot-deck:hover .deck-card,
+  .bot-deck:focus-within .deck-card,
+  .bot-deck.open .deck-card {
+    transform: translate3d(-50%,-50%,0) translate3d(var(--fan-x),var(--fan-y),0)
+      rotate(var(--fan-r)) scale(.97);
+  }
+  .bot-deck:hover .deck-card:nth-child(2),
+  .bot-deck:focus-within .deck-card:nth-child(2) { transition-delay: .035s,0s,0s,0s; }
+  .bot-deck:hover .deck-card:nth-child(3),
+  .bot-deck:focus-within .deck-card:nth-child(3) { transition-delay: .07s,0s,0s,0s; }
+  .bot-deck:hover .deck-card:nth-child(4),
+  .bot-deck:focus-within .deck-card:nth-child(4) { transition-delay: .10s,0s,0s,0s; }
+  .bot-deck:hover .deck-card:nth-child(5),
+  .bot-deck:focus-within .deck-card:nth-child(5) { transition-delay: .13s,0s,0s,0s; }
+  .bot-deck .deck-card:hover,
+  .bot-deck .deck-card:focus-visible {
+    transform: translate3d(-50%,-50%,0) translate3d(var(--fan-x),calc(var(--fan-y) - 15px),0)
+      rotate(0deg) scale(1.045);
+    transition-duration: .65s,.45s,.65s,.5s;
+    transition-delay: 0s;
+  }
+
+  /* Website deck drifts outward and gently settles on hover. */
+  .web-deck .deck-card {
+    transform: translate3d(-50%,-50%,0) translate3d(var(--web-x),var(--web-y),0)
+      rotate(var(--web-r)) scale(var(--web-s));
+  }
+  .web-deck:hover .deck-card, .web-deck:focus-within .deck-card {
+    transform: translate3d(-50%,-50%,0) translate3d(var(--web-hover-x),var(--web-y),0)
+      rotate(var(--web-r)) scale(var(--web-s));
+  }
+  .web-deck:before, .web-deck:after { transition: transform 1.05s var(--motion-glide); }
+  .web-deck:hover:before { transform: translate(-50%,-50%) rotate(8deg) translate(34px,10px); }
+  .web-deck:hover:after { transform: translate(-50%,-50%) rotate(-8deg) translate(-34px,10px); }
+
+  /* Dissolve partner overlays instead of snapping into place. */
+  .partner > img { transition: transform 1.22s var(--motion-glide); }
+  .partner:hover > img, .partner:focus-within > img, .partner.open > img {
+    transform: scale(1.045); filter: none;
+  }
+  .partner-info {
+    transform: translate3d(0,7px,0);
+    transition: opacity .70s var(--motion-fade), transform .88s var(--motion-glide);
+  }
+  .partner:hover .partner-info, .partner:focus-within .partner-info, .partner.open .partner-info {
+    transform: translate3d(0,0,0);
+  }
+  .partner-base { transition: opacity .50s var(--motion-fade); }
+
+  @keyframes fc-dialog-in {
+    from { opacity: 0; transform: translate3d(0,11px,0) scale(.985); }
+    to { opacity: 1; transform: translate3d(0,0,0) scale(1); }
+  }
+  @keyframes fc-backdrop-in { from { opacity: 0; } to { opacity: 1; } }
+  dialog[open] { animation: fc-dialog-in .58s var(--motion-glide) both; }
+  dialog[open]::backdrop { animation: fc-backdrop-in .5s var(--motion-fade) both; }
+
+  /* Subtle navigation and button movement without layout shifts. */
+  .navlinks a { transition: color .36s ease; }
+  .navlinks a::after {
+    content: '';
+    position: absolute;
+    left: 0; right: 0; bottom: -10px;
+    height: 2px; background: var(--coral);
+    opacity: 0;
+    transform: scaleX(.15);
+    transform-origin: left;
+    transition: opacity .32s ease, transform .54s var(--motion-glide);
+    animation: none;
+  }
+  .navlinks a.active::after, .navlinks a:hover::after {
+    opacity: 1; transform: scaleX(1); animation: none;
+  }
+  .btn { transition: transform .48s var(--motion-settle), background-color .4s ease, box-shadow .5s ease, border-color .4s ease; }
+  .btn:hover { transform: translate3d(0,-2px,0); }
+  .btn:active { transform: translate3d(0,0,0) scale(.99); }
+  .choice { transition: background-color .35s ease, border-color .35s ease, color .35s ease; }
+  .link-arrow { transition: color .35s ease; gap: 8px; }
+  .link-arrow:hover { gap: 8px; }
+  .link-arrow > span { transition: transform .48s var(--motion-glide); }
+  .link-arrow:hover > span { transform: translate3d(4px,-2px,0); }
+  #progress { transition: width .22s ease-out; }
+  #toast { transition: opacity .4s ease, transform .5s var(--motion-glide); }
+
+  @media (max-width:780px) {
+    .navlinks a::after { display: none; }
+    .bot-deck .deck-card,
+    .bot-deck:hover .deck-card,
+    .bot-deck:focus-within .deck-card,
+    .bot-deck.open .deck-card {
+      transform: translate3d(-50%,-50%,0) translate3d(var(--mobile-x),0,0)
+        rotate(var(--fan-r)) scale(.95);
+    }
+    .bot-deck .deck-card:hover, .bot-deck .deck-card:focus-visible {
+      transform: translate3d(-50%,-50%,0) translate3d(var(--mobile-x),-9px,0)
+        rotate(0deg) scale(1.035);
+      transition-delay: 0s;
+    }
+    .partner-info { transform: none; }
+    .hero-art img, .hero-art:hover img { transform: none; will-change: auto; }
+  }
+}
+/* Respect the user's reduced-motion preference, including newer transition features. */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root), ::view-transition-new(root) { animation: none !important; }
+  .motion-ready .reveal, .motion-ready .reveal:not(.visible) {
+    opacity: 1 !important; translate: none !important; transform: none !important;
+  }
+}
