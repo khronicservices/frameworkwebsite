@@ -234,3 +234,148 @@ html:not(.site-ready) .menu-toggle{display:none}
     opacity: 1 !important; translate: none !important; transform: none !important;
   }
 }
+
+/* CINEMATIC V2 — deliberately visible, reversible scroll motion and larger deck gestures. */
+@media (prefers-reduced-motion: no-preference) {
+  :root {
+    --fc-spring: cubic-bezier(.18,1.18,.29,1);
+    --fc-settle: cubic-bezier(.18,.76,.24,1);
+    --fc-dissolve: cubic-bezier(.25,.46,.27,1);
+  }
+
+  /* Continuous opacity / vertical travel comes from the new scroll engine.
+     No CSS transition here: the JS performs time-based interpolation itself. */
+  .cinema-ready .cinema-track {
+    opacity: var(--cinema-alpha,1);
+    translate: 0 var(--cinema-y,0px);
+  }
+  .cinema-ready .cinema-track:has(:focus-visible), .cinema-ready .cinema-track:focus-visible {
+    opacity: 1;
+    translate: none;
+  }
+  .cinema-ready .hero-copy.cinema-track,
+  .cinema-ready .hero-art.cinema-track {
+    opacity: var(--cinema-alpha,1);
+    translate: 0 var(--cinema-y,0px);
+  }
+  .cinema-ready .hero-copy.cinema-track:has(:focus-visible) { opacity: 1; translate: none; }
+  .cinema-ready .reveal.cinema-track {
+    transition: transform .65s var(--fc-settle), border-color .55s ease, box-shadow .7s ease;
+  }
+
+  /* More dramatic staggered landing on the opening page. */
+  @keyframes fc-bold-rise {
+    from { opacity: 0; transform: translate3d(0,56px,0) scale(.97); }
+    to { opacity: 1; transform: translate3d(0,0,0) scale(1); }
+  }
+  @keyframes fc-bold-art {
+    from { opacity: 0; transform: translate3d(45px,28px,0) scale(.90); }
+    to { opacity: 1; transform: translate3d(0,0,0) scale(1); }
+  }
+  .hero-copy > * { animation-name: fc-bold-rise; animation-duration: 1.2s; }
+  .hero-copy h1 > span { animation-name: fc-bold-rise; animation-duration: 1.2s; }
+  .hero-copy h1 > span:nth-of-type(1) { animation-delay:.12s; }
+  .hero-copy h1 > span:nth-of-type(2) { animation-delay:.27s; }
+  .hero-copy h1 > span:nth-of-type(3) { animation-delay:.42s; }
+  .hero-copy p { animation-delay:.48s; }
+  .hero-actions { animation-delay:.62s; }
+  .hero-art { animation-name:fc-bold-art; animation-duration:1.48s; animation-delay:.16s; }
+  /* The hero art animation fills opacity; let the scroll engine own opacity after it finishes. */
+  .cinema-ready .hero-art.cinema-track { animation-fill-mode: backwards; }
+  .page-heading h1 { animation-name:fc-bold-rise; animation-duration:1.1s; }
+  .page-heading p { animation-name:fc-bold-rise; animation-duration:1.2s; animation-delay:.18s; }
+
+  /* Tight idle stack, wide fan with a spring-style settle and a strong selected-card lift. */
+  .deck-card {
+    transition: transform 1.02s var(--fc-spring), border-color .38s ease,
+      box-shadow .75s var(--fc-dissolve), filter .65s ease;
+  }
+  .bot-deck .deck-card {
+    transform: translate3d(-50%,-50%,0)
+      translate3d(var(--idle-x),-8px,0) rotate(var(--idle-r)) scale(calc(var(--idle-scale) * 1.04));
+  }
+  .portfolio-panel:hover .bot-deck .deck-card,
+  .portfolio-panel:focus-within .bot-deck .deck-card,
+  .bot-deck.open .deck-card,
+  .bot-deck:hover .deck-card,
+  .bot-deck:focus-within .deck-card {
+    transform: translate3d(-50%,-50%,0)
+      translate3d(var(--fan-x),var(--fan-y),0) rotate(var(--fan-r)) scale(.98);
+  }
+  .portfolio-panel:hover .bot-deck .deck-card:nth-child(2) { transition-delay:.055s,0s,0s,0s; }
+  .portfolio-panel:hover .bot-deck .deck-card:nth-child(3) { transition-delay:.11s,0s,0s,0s; }
+  .portfolio-panel:hover .bot-deck .deck-card:nth-child(4) { transition-delay:.16s,0s,0s,0s; }
+  .portfolio-panel:hover .bot-deck .deck-card:nth-child(5) { transition-delay:.20s,0s,0s,0s; }
+  .portfolio-panel .bot-deck .deck-card:hover,
+  .portfolio-panel .bot-deck .deck-card:focus-visible {
+    transform: translate3d(-50%,-50%,0)
+      translate3d(var(--fan-x),calc(var(--fan-y) - 36px),0) rotate(0deg) scale(1.10);
+    border-color: #ffc0a2;
+    box-shadow: 0 35px 70px #000a, 0 0 25px #f0aa8c35;
+    transition-duration: .72s,.38s,.62s,.5s;
+    transition-delay: 0s;
+    z-index: 25;
+  }
+
+  /* Larger deck separation, including the decorative stack when there is only one website. */
+  .portfolio-panel:hover .web-deck .deck-card,
+  .portfolio-panel:focus-within .web-deck .deck-card {
+    transform: translate3d(-50%,-50%,0) translate3d(var(--web-hover-x),var(--web-y),0)
+      rotate(var(--web-r)) scale(var(--web-s));
+  }
+  .web-deck:before,.web-deck:after {
+    transition: transform 1.08s var(--fc-spring), opacity .65s ease;
+  }
+  .portfolio-panel:hover .web-deck:before, .portfolio-panel:focus-within .web-deck:before {
+    transform: translate(-50%,-50%) rotate(12deg) translate(56px,20px);
+  }
+  .portfolio-panel:hover .web-deck:after, .portfolio-panel:focus-within .web-deck:after {
+    transform: translate(-50%,-50%) rotate(-12deg) translate(-56px,20px);
+  }
+  .portfolio-panel .web-deck .deck-card:hover,
+  .portfolio-panel .web-deck .deck-card:focus-visible {
+    transform: translate3d(-50%,-50%,0)
+      translate3d(var(--web-hover-x),calc(var(--web-y) - 17px),0) rotate(0deg) scale(calc(var(--web-s) * 1.06));
+    box-shadow: 0 32px 70px #0009, 0 0 28px #f0aa8c25;
+  }
+  /* An unmistakable hover zoom / dissolve instead of a static overlay. */
+  .partner > img { transition: transform 1.3s var(--fc-settle), filter .9s ease; }
+  .partner:hover > img,.partner:focus-within > img,.partner.open > img {
+    transform: scale(1.14);
+    filter: brightness(.78) saturate(.85);
+  }
+  .partner-info {
+    transform: translate3d(0,30px,0);
+    transition: opacity .74s var(--fc-dissolve), transform 1s var(--fc-settle);
+  }
+  .partner:hover .partner-info,.partner:focus-within .partner-info,.partner.open .partner-info {
+    transform: translate3d(0,0,0);
+  }
+  .info-card:hover,.talent-card:hover { transform: translate3d(0,-12px,0); box-shadow:0 22px 52px #0006; }
+  .news-card:hover { transform:translate3d(0,-7px,0); }
+  .talent-card:hover img { transform:scale(1.065); }
+
+  @media(max-width:780px) {
+    .hero-art { animation-name:fc-bold-rise; }
+    .portfolio-panel:hover .bot-deck .deck-card,
+    .portfolio-panel:focus-within .bot-deck .deck-card,
+    .bot-deck.open .deck-card,.bot-deck .deck-card {
+      transform:translate3d(-50%,-50%,0) translate3d(var(--mobile-x),0,0)
+        rotate(var(--fan-r)) scale(.94);
+    }
+    .portfolio-panel .bot-deck .deck-card:hover,.portfolio-panel .bot-deck .deck-card:focus-visible {
+      transform:translate3d(-50%,-50%,0) translate3d(var(--mobile-x),-14px,0)
+        rotate(0deg) scale(1.04);
+    }
+    .portfolio-panel:hover .web-deck:before,.portfolio-panel:focus-within .web-deck:before {
+      transform:translate(-50%,-50%) rotate(7deg) translate(18px,8px);
+    }
+    .portfolio-panel:hover .web-deck:after,.portfolio-panel:focus-within .web-deck:after {
+      transform:translate(-50%,-50%) rotate(-7deg) translate(-18px,8px);
+    }
+    .partner-info { transform:none; }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cinema-ready .cinema-track { opacity:1!important;translate:none!important; }
+}
