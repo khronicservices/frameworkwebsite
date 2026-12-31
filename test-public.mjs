@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';import vm from 'node:vm';import {readFile} from 'node:fs/promises';
+const code=(await readFile(new URL('./app.js',import.meta.url),'utf8')).split("$('#detail').querySelector")[0];
+const ctx=vm.createContext({window:{FRAMEWORK_CONTENT:{branding:{name:'Framework Collective',email:'frameworkgg@outlook.com',logo:'',banner:'',discord:''},services:[],bots:[],websites:[],foundation:[],talents:[],partners:[{}, {}, {}],news:[],pricing:[{title:'Basic Discord Bot',price:'5',buyButtonId:'buy_btn_1UsXD9KITIiJZUw9N6wd6t2M',publishableKey:'pk_test_test',description:'',features:''}]}},document:{documentElement:{dataset:{page:'services'}},querySelector:()=>true},console});
+vm.runInContext(code,ctx);
+assert.equal(vm.runInContext('data.pricing.length',ctx),3);
+assert.equal(vm.runInContext('needsContact(data.pricing[0])',ctx),true);
+const html=vm.runInContext('services()',ctx);assert.match(html,/Logo Design/);assert.match(html,/Brand Design/);assert.match(html,/Email requirements/);assert.doesNotMatch(html,/buy-button-id="buy_btn_1UsXD9KITIiJZUw9N6wd6t2M"/);
+assert.equal(vm.runInContext("parseEmbed('<script>alert(1)</script><stripe-buy-button buy-button-id=\"buy_btn_abc\" publishable-key=\"pk_test_xyz\">')",ctx),'<stripe-buy-button buy-button-id="buy_btn_abc" publishable-key="pk_test_xyz"></stripe-buy-button>');
+assert.equal(vm.runInContext('normalized(data).branding.storeVersion',ctx),'3');
+console.log('PASS: old content migration, new products, contact-first gate, safe embed parsing.');
